@@ -16,20 +16,20 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "marimohub";
-  version = "0.1.2-unstable-2026-07-22";
+  version = "0.3.0";
 
   src = fetchFromGitHub {
     owner = "marimo-team";
     repo = "marimohub";
-    rev = "2a510392920d8263a34eae91a0ed76393512629b";
-    hash = "sha256-MYeQhwL+RjLmkXnYgyfUjK3Q19+tul73QzFGWoL8ArQ=";
+    rev = "31d56cb7d7a5130553f5781107a822363c7345f7";
+    hash = "sha256-7cszzrkUIer6rY3tV0/tHS+L7Bm4LFk5lZwO1NT53Lo=";
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-hoKa4d4TAuTzSK6LuvQos9R98daZS7r+/IaAmu1IDnU=";
+    hash = "sha256-IfDblHgbQK+AvkNDlAsFI45nQv5VfFiZe+KYd0X5PGk=";
   };
 
   nativeBuildInputs = [
@@ -73,7 +73,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   checkPhase = ''
     runHook preCheck
     pnpm --filter @marimo-hub/auth-oidc test
-    pnpm --filter @marimo-hub/compute-docker test
+    pnpm --filter @marimo-hub/compute-container test
     runHook postCheck
   '';
 

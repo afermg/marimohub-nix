@@ -513,6 +513,9 @@ in
         MARIMOHUB_AUTH_OIDC_CLIENT_ID = lib.mkDefault cfg.dex.clientId;
         MARIMOHUB_AUTH_OIDC_REDIRECT_URI = lib.mkDefault cfg.dex.redirectUri;
         MARIMOHUB_AUTH_OIDC_ALLOW_INSECURE_HTTP = lib.mkDefault cfg.dex.allowInsecureHttp;
+        # Dex's local connector may omit email_verified; the static-user
+        # configuration is the trust boundary for these addresses.
+        MARIMOHUB_AUTH_OIDC_EMAIL_VERIFICATION = lib.mkDefault "trusted-issuer";
         MARIMOHUB_AUTH_ALLOWED_EMAIL_DOMAINS = lib.mkDefault (
           lib.concatStringsSep "," cfg.dex.allowedEmailDomains
         );

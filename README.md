@@ -14,10 +14,8 @@ storing, managing, and running marimo notebooks.
 - `overlays.default`: `pkgs.marimohub` and `pkgs.marimohub-sandbox-image`
 - NixOS VM tests for the service, two-user Dex login, and a real rootless Podman kernel session
 
-The package is pinned to upstream commit
-[`2a51039`](https://github.com/marimo-team/marimohub/commit/2a510392920d8263a34eae91a0ed76393512629b).
-It is newer than the `v0.1.2` tag because upstream's filesystem storage backend,
-needed for an all-local single-host deployment, landed after that release.
+The package is pinned to the upstream `v0.3.0` release commit
+[`31d56cb`](https://github.com/marimo-team/marimohub/commit/31d56cb7d7a5130553f5781107a822363c7345f7).
 
 ## Add it to a NixOS flake
 
@@ -323,7 +321,7 @@ cp.testing.assert_allclose(adata.X.sum(axis=1), cp.ones(3))
 All upstream settings go in `services.marimohub.settings` using their exact
 environment-variable names. Booleans and integers are converted to strings.
 Consult the pinned upstream
-[configuration reference](https://github.com/marimo-team/marimohub/blob/2a510392920d8263a34eae91a0ed76393512629b/docs/configuration.md).
+[configuration reference](https://github.com/marimo-team/marimohub/blob/31d56cb7d7a5130553f5781107a822363c7345f7/docs/configuration.md).
 
 Module-specific options:
 
