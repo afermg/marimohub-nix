@@ -207,6 +207,77 @@ index b8bf279..462b1d3 100644
  		} catch {
  			return c.redirect(postLoginRedirect);
  		}
+diff --git a/packages/client/src/index.test.ts b/packages/client/src/index.test.ts
+index 714bc1f..b24f9aa 100644
+--- a/packages/client/src/index.test.ts
++++ b/packages/client/src/index.test.ts
+@@ -47,10 +47,15 @@ describe('apiData', () => {
+ 		);
+ 
+ 		const [input, init] = fn.mock.calls[0] ?? [];
+-		expect(input).toBe('/api/v1/projects');
+-		expect(init?.method).toBe('POST');
+-		expect(new Headers(init?.headers).get('content-type')).toBe('application/json');
+-		expect(init?.body).toBe(JSON.stringify({ name: 'Example', description: 'Typed request' }));
++		expect(input).toBeInstanceOf(Request);
++		expect(init).toBeUndefined();
++		const request = input as Request;
++		expect(new URL(request.url).pathname).toBe('/api/v1/projects');
++		expect(request.method).toBe('POST');
++		expect(request.headers.get('content-type')).toBe('application/json');
++		expect(await request.clone().text()).toBe(
++			JSON.stringify({ name: 'Example', description: 'Typed request' }),
++		);
+ 	});
+ 
+ 	it('throws ApiRequestError with the server code/message on { success: false }', async () => {
+@@ -103,9 +108,10 @@ describe('apiData', () => {
+ 
+ 	it('throws NETWORK_ERROR when the request times out', async () => {
+ 		stubFetch(
+-			(_input, init) =>
++			(input) =>
+ 				new Promise<Response>((_resolve, reject) => {
+-					init?.signal?.addEventListener('abort', () =>
++					const signal = input instanceof Request ? input.signal : undefined;
++					signal?.addEventListener('abort', () =>
+ 						reject(new DOMException('The operation was aborted', 'AbortError')),
+ 					);
+ 				}),
+diff --git a/packages/client/src/index.ts b/packages/client/src/index.ts
+index 0a0f4b5..d10bd18 100644
+--- a/packages/client/src/index.ts
++++ b/packages/client/src/index.ts
+@@ -91,24 +91,11 @@ const timeoutMiddleware: Middleware = {
+ const defaultBaseUrl =
+ 	typeof globalThis.location === 'object' ? globalThis.location.origin : 'http://localhost';
+ 
+-async function dispatchRequest(request: Request): Promise<Response> {
+-	const url = new URL(request.url);
+-	const input =
+-		url.origin === defaultBaseUrl ? `${url.pathname}${url.search}${url.hash}` : url.href;
+-	return globalThis.fetch(input, {
+-		body: request.body ? await request.clone().text() : undefined,
+-		cache: request.cache,
+-		credentials: request.credentials,
+-		headers: request.headers,
+-		integrity: request.integrity,
+-		keepalive: request.keepalive,
+-		method: request.method,
+-		mode: request.mode,
+-		redirect: request.redirect,
+-		referrer: request.referrer,
+-		referrerPolicy: request.referrerPolicy,
+-		signal: request.signal,
+-	});
++function dispatchRequest(request: Request): Promise<Response> {
++	// Forward the Request itself rather than reconstructing RequestInit. The
++	// reconstruction dropped JSON bodies in Firefox after request middleware ran.
++	// Native fetch preserves the request's internal body stream across browsers.
++	return globalThis.fetch(request);
+ }
+ 
+ export function createApiClient(options: ClientOptions = {}) {
 diff --git a/packages/compute-container/src/docker.ts b/packages/compute-container/src/docker.ts
 index b347193..6f02c78 100644
 --- a/packages/compute-container/src/docker.ts

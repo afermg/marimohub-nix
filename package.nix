@@ -73,6 +73,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   checkPhase = ''
     runHook preCheck
     pnpm --filter @marimo-hub/auth-oidc test
+    pnpm --filter @marimo-hub/client test
     pnpm --filter @marimo-hub/compute-container test
     runHook postCheck
   '';
